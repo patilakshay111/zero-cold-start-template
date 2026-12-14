@@ -1,1 +1,1 @@
-https://example.com
+https://nse-sector-heatmap-dashboard.onrender.com/
