@@ -1,19 +1,18 @@
 #!/usr/bin/env bash
 #
-# Commit the fresh uptime report according to the configured rhythm.
-# Pings always run on schedule (wakefulness untouched) — this only gates
-# the noisy README/uptime.svg commits.
+# Commits the fresh report + ping timestamp.
+# Report commits honor REPORT_FREQUENCY from settings.txt
+# (every-run | daily | weekly). The .last-ping timestamp ALWAYS commits
+# when a ping ran — the next tick needs it to compute cadence.
+# Outages always commit immediately.
 #
-# Env:
-#   REPORT_FREQUENCY  every-run (default) | daily | weekly
-#   DOWN              number of down URLs in this run (outages always commit)
-#
-# Rhythm source: the .zero-cold-start config file written by the setup
-# workflow. Missing file/unknown value = commit (safe default).
+# Env: DOWN (down count, default 0), PINGED (true when a ping ran).
 set -uo pipefail
 
-FREQ="${REPORT_FREQUENCY:-every-run}"
+FREQ="$(grep -E '^REPORT_FREQUENCY=' settings.txt 2>/dev/null | cut -d= -f2 | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
+[ -z "$FREQ" ] && FREQ=every-run
 DOWN="${DOWN:-0}"
+PINGED="${PINGED:-false}"
 
 should=false
 case "$FREQ" in
@@ -42,14 +41,23 @@ case "$FREQ" in
     ;;
 esac
 
+git config user.name "github-actions[bot]"
+git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
 if [ "$should" = true ]; then
-  git config user.name "github-actions[bot]"
-  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-  git add uptime.svg README.md
+  git add uptime.svg README.md history.ndjson
+  [ "$PINGED" = true ] && git add .last-ping
   if git diff --quiet --cached; then
-    echo "Report unchanged — nothing to commit."
+    echo "Nothing to commit."
   else
     git commit -m "docs: uptime report [skip ci]" && git push && echo "Report committed."
+  fi
+elif [ "$PINGED" = true ]; then
+  git add .last-ping history.ndjson
+  if git diff --quiet --cached; then
+    echo "Nothing to commit."
+  else
+    git commit -m "chore: record ping timestamp [skip ci]" && git push && echo "Timestamp recorded."
   fi
 else
   echo "Rhythm is '$FREQ' and nothing urgent — skipping commit."

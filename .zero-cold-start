@@ -1,5 +1,0 @@
-# Report rhythm: every-run | daily | weekly (default: every-run)
-# Pings always run on your schedule — this only controls how often the
-# README report is committed. Outages always commit immediately.
-# Change here directly, or re-run the setup workflow.
-REPORT_FREQUENCY=every-run

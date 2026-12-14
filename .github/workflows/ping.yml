@@ -1,19 +1,19 @@
 name: keep-alive
 
-# Pings every URL in urls.txt every 5 minutes, then updates the README
-# report + uptime.svg and commits them back to this repo.
-# Also runs instantly whenever urls.txt changes, so new URLs get validated
-# right away instead of waiting for the schedule.
+# Pings URLs in urls.txt on schedule. Editing urls.txt or settings.txt fires
+# an instant validation run — no waiting. Nothing here needs editing by hand:
+# cadence, reports and alerts all live in settings.txt.
 on:
   schedule:
-    - cron: "*/5 * * * *" # change cadence here (or re-run the setup workflow)
+    - cron: "*/5 * * * *"
   workflow_dispatch: # manual "Run workflow" button
   push:
     paths:
       - urls.txt
+      - settings.txt
       - .github/workflows/ping.yml
-      # NOTE: report commits only touch README.md + uptime.svg, so they
-      # never re-trigger this workflow. No loop possible.
+      # NOTE: report commits only touch README.md, uptime.svg and .last-ping,
+      # so they never re-trigger this workflow. No loop possible.
 
 permissions:
   contents: write
@@ -24,7 +24,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check if a ping is due
+        id: due
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+            echo "Manual/push run — always ping."
+            exit 0
+          fi
+          CADENCE=$(grep -E '^CADENCE_MINUTES=' settings.txt 2>/dev/null | cut -d= -f2 | tr -cd '0-9')
+          [ -z "$CADENCE" ] && CADENCE=5
+          LAST=$(cat .last-ping 2>/dev/null || echo 0)
+          NOW=$(date +%s)
+          AGE_MIN=$(((NOW - LAST) / 60))
+          if [ "$AGE_MIN" -ge "$CADENCE" ]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "due=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Cadence every ${CADENCE}m, last ping ${AGE_MIN}m ago."
+
       - name: Load URLs from urls.txt
+        if: steps.due.outputs.due == 'true'
         id: urls
         run: |
           {
@@ -34,21 +55,36 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Ping all URLs
+        if: steps.due.outputs.due == 'true'
         id: ping
         uses: patilakshay111/zero-cold-start@v1
         with:
           urls: ${{ steps.urls.outputs.list }}
-          fail-on-error: true
+          fail-on-error: false
+
+      - name: Fail on downtime (if enabled in settings.txt)
+        if: steps.due.outputs.due == 'true' && steps.ping.outputs.all-up != 'true'
+        run: |
+          ALERT=$(grep -E '^ALERT_ON_DOWN=' settings.txt 2>/dev/null | cut -d= -f2 | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')
+          if [ "${ALERT:-true}" = "true" ]; then
+            echo "::error::${{ steps.ping.outputs.down }} URL(s) down."
+            exit 1
+          fi
+          echo "Downtime alerts disabled — run stays green."
 
       - name: Generate SVG + README report
+        if: steps.due.outputs.due == 'true'
         env:
           RESULTS_JSON: ${{ steps.ping.outputs.results-json }}
         run: python3 scripts/report.py
 
+      - name: Record ping timestamp
+        if: steps.due.outputs.due == 'true'
+        run: date +%s > .last-ping
+
       - name: Commit report (honors rhythm)
+        if: steps.due.outputs.due == 'true'
         env:
           DOWN: ${{ steps.ping.outputs.down }}
-        run: |
-          if [ -f .zero-cold-start ]; then set -a; . ./.zero-cold-start; set +a; fi
-          export DOWN
-          bash scripts/commit-report.sh
+          PINGED: "true"
+        run: bash scripts/commit-report.sh
