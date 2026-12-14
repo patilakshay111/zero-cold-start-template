@@ -54,6 +54,20 @@ automatically emails you. No extra setup.
 ## Live report
 
 Updated automatically after every run — table below plus the card image.
+**New/changed URLs are validated instantly:** any commit to `urls.txt`
+triggers an immediate ping run, so you find out right away if a URL is
+actually pingable instead of waiting for the schedule.
+
+**Report rhythm** (set in setup, re-runnable anytime): pings always run on
+your cadence — this only controls how often the README history is committed:
+
+| Rhythm | Commits the report… |
+| --- | --- |
+| `every-run` | Every run (live pulse, default) |
+| `daily` | At most once a day |
+| `weekly` | At most once a week |
+
+Outages always commit immediately regardless of rhythm — bad news never waits.
 
 ![Uptime report](./uptime.svg)
 

@@ -2,10 +2,18 @@ name: keep-alive
 
 # Pings every URL in urls.txt every 5 minutes, then updates the README
 # report + uptime.svg and commits them back to this repo.
+# Also runs instantly whenever urls.txt changes, so new URLs get validated
+# right away instead of waiting for the schedule.
 on:
   schedule:
-    - cron: "*/5 * * * *" # change cadence here (e.g. "*/15 * * * *")
+    - cron: "*/5 * * * *" # change cadence here (or re-run the setup workflow)
   workflow_dispatch: # manual "Run workflow" button
+  push:
+    paths:
+      - urls.txt
+      - .github/workflows/ping.yml
+      # NOTE: report commits only touch README.md + uptime.svg, so they
+      # never re-trigger this workflow. No loop possible.
 
 permissions:
   contents: write
@@ -37,9 +45,10 @@ jobs:
           RESULTS_JSON: ${{ steps.ping.outputs.results-json }}
         run: python3 scripts/report.py
 
-      - name: Commit report
+      - name: Commit report (honors rhythm)
+        env:
+          DOWN: ${{ steps.ping.outputs.down }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add uptime.svg README.md
-          git diff --quiet --cached && echo "No report changes." || (git commit -m "docs: uptime report [skip ci]" && git push)
+          if [ -f .zero-cold-start ]; then set -a; . ./.zero-cold-start; set +a; fi
+          export DOWN
+          bash scripts/commit-report.sh
