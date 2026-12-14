@@ -24,9 +24,9 @@ Everything commits straight to `main` — report, history and status card includ
 <!-- ZERO-COLD-START-REPORT:START -->
 | URL | Status | Latency | 30-day | Streak | Result |
 | --- | --- | --- | --- | --- | --- |
-| https://example.com | `200` | 26ms | 100.0% | 1 | **UP** |
+| https://example.com | `200` | 42ms | 100.0% | 2 | **UP** |
 
-*Updated 2026-12-14 22:32 UTC · 1/1 up · checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start)*
+*Updated 2026-12-14 22:36 UTC · 1/1 up · checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start)*
 <!-- ZERO-COLD-START-REPORT:END -->
 
 [Full history →](./REPORT.md)
