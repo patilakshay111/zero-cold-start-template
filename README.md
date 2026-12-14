@@ -8,7 +8,6 @@ Settings (`settings.txt` + commit)
 `CADENCE_MINUTES=5` — ping every 5 min (or 10/15/30/60)
 `ALERT_ON_DOWN=true` — email on downtime
 
-Backup ticker (optional): point cron-job.org at `POST .../actions/workflows/ping.yml/dispatches` (`Authorization: Bearer <fine-grained PAT with Actions read+write>`, body `{"ref":"main"}`) as an external watchdog if GitHub scheduling ever stalls.
 ## Live report
 
 ![Uptime report](./uptime.svg?v=2)
