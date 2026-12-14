@@ -1,28 +1,92 @@
 # My Uptime Monitor
 
-[![keep-alive](https://github.com/patilakshay111/zero-cold-start-template/actions/workflows/ping.yml/badge.svg)](https://github.com/patilakshay111/zero-cold-start-template/actions/workflows/ping.yml)
-[![heartbeat](https://github.com/patilakshay111/zero-cold-start-template/actions/workflows/keep-schedule-alive.yml/badge.svg)](https://github.com/patilakshay111/zero-cold-start-template/actions/workflows/keep-schedule-alive.yml)
+[![keep-alive](https://github.com/OWNER/REPO/actions/workflows/ping.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ping.yml)
+[![heartbeat](https://github.com/OWNER/REPO/actions/workflows/keep-schedule-alive.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/keep-schedule-alive.yml)
 
-Keeps my services awake — pings every URL in `urls.txt` every 5 minutes.
-Powered by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start).
+Keeps my services awake — pings every URL in `urls.txt` on my schedule and
+writes the results right here. Powered by
+[ZeroColdStart](https://github.com/patilakshay111/zero-cold-start). Costs $0 forever.
 
-## Setup in 60 seconds
+## 60-second setup (do this once)
 
-1. Click **Use this template** (green button on the template repo) → create your repo.
-2. Go to **Actions** → **setup** → **Run workflow** → paste your URLs (one per line) → **Run**.
-3. Done. Pings start on the 5-minute schedule; run **keep-alive** manually for an instant first check.
+1. Click **Use this template** (green button on the template repo) → **Create repository**.
+2. In your new repo: **Actions** → **setup** → **Run workflow** → paste your URLs
+   (one per line), pick a cadence → **Run workflow**.
+3. Done. Go to **Actions → keep-alive → Run workflow** for an instant first
+   check, or wait for the schedule.
 
-Edit `urls.txt` anytime (or re-run **setup**) to change URLs. Change the cron
-line in `.github/workflows/ping.yml` to adjust cadence.
+## Managing URLs
+
+- **Easy way:** re-run the **setup** workflow anytime with your new full list —
+  it rewrites `urls.txt` for you.
+- **Manual way:** edit `urls.txt` directly (one URL per line, `#` for comments,
+  blank lines ignored) and commit.
+- Any public `https://` URL works: Render, Railway, Fly.io, Koyeb, Vercel…
+- Tip: root or `/health` endpoints are ideal — each ping downloads ~1 KB.
+
+## Ping cadence
+
+| Every | Cron | Good for |
+| --- | --- | --- |
+| 5 min | `*/5 * * * *` | Free-tier wakefulness (default) |
+| 10 min | `*/10 * * * *` | Light monitoring |
+| 15 min | `*/15 * * * *` | Low-traffic services |
+| 30 min | `*/30 * * * *` | Hobby projects |
+| 60 min | `0 * * * *` | Bare-minimum heartbeat |
+
+Change it without touching YAML: re-run **setup** and pick a cadence.
+(Or edit the `cron:` line in `.github/workflows/ping.yml` directly.)
+Note: GitHub schedules can slip a few minutes under heavy load — normal on free accounts.
+
+## Alerts (downtime emails)
+
+`fail-on-error` is **on by default**: any down URL fails the run, and GitHub
+automatically emails you. No extra setup.
+
+**Slack** (add as a step after pinging, or re-run setup and add it):
+```yaml
+- name: Notify Slack
+  if: steps.ping.outputs.all-up != 'true'
+  run: curl -X POST -H 'Content-type: application/json' --data '{"text":"Uptime alert: ${{ steps.ping.outputs.down }} URL(s) down"}' ${{ secrets.SLACK_WEBHOOK }}
+```
+**Discord:** same idea with `{"content": "..."}` to `${{ secrets.DISCORD_WEBHOOK }}`.
 
 ## Live report
+
+Updated automatically after every run — table below plus the card image.
 
 ![Uptime report](./uptime.svg)
 
 <!-- ZERO-COLD-START-REPORT:START -->
-| URL | Status | Latency | Result |
-| --- | --- | --- | --- |
-| https://example.com | `200` | 34ms | **UP** |
-
-*Updated 2026-12-14 20:42 UTC · 1 up / 0 down · checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start)*
+*No runs yet — run the **keep-alive** workflow once to generate the first report.*
 <!-- ZERO-COLD-START-REPORT:END -->
+
+Per-run details (per-URL status, latency) also appear in each run's
+**Job Summary** under the Actions tab.
+
+## Heartbeat (never gets auto-disabled)
+
+GitHub switches off scheduled workflows in repos quiet for 60 days.
+`keep-schedule-alive` checks every Sunday and pushes an empty commit only if
+nothing landed for 45+ days. You never think about it again.
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| Report not updating | Open the latest **keep-alive** run — red steps explain why; re-run it |
+| `fail-on-error` emails too noisy | Re-run **setup** with `fail_on_error: false`, keep watching the report |
+| Want faster/slower pings | Re-run **setup**, pick a new cadence |
+| Badges show 404 | Re-run **setup** once — it writes your real `owner/repo` into badge URLs |
+
+## FAQ
+
+- **Does this keep Render's free tier awake?** Yes — regular HTTP traffic is exactly what prevents sleeping.
+- **Cost?** $0: GitHub Actions free tier + no external services.
+- **How many URLs?** Unlimited — one run pings them all in parallel.
+- **Private repo?** Works the same; reports stay private to collaborators.
+
+## Powered by
+
+[ZeroColdStart](https://github.com/patilakshay111/zero-cold-start) — the ping engine.
+Star it if this keeps your apps awake.
