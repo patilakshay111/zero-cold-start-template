@@ -2,4 +2,4 @@
 # These are the services ZeroColdStart pings on your schedule.
 # Tip: root or a lightweight /health endpoint — only ~1 KB is fetched per ping.
 
-https://example.com
+https://modeldeck-ai-influencer.onrender.com/api/health
