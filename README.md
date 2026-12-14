@@ -1,11 +1,5 @@
 Pings every URL in `urls.txt` on a schedule and writes the results below. Powered by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start). $0 forever.
 
-## Setup (once)
-
-1. Click **Use this template** → **Create repository** (choose **Private**).
-2. Open `urls.txt`, paste your URLs (one per line) → **Commit changes**.
-3. Done — the first check runs immediately.
-
 Put one URL per line in `urls.txt` (`#` = comment). Any public `https://` URL works.
 
 ## Settings (`settings.txt` + commit)
