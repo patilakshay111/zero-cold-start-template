@@ -35,7 +35,9 @@ git add uptime.svg history.ndjson .last-ping REPORT.md
 if git diff --quiet --cached; then
   echo "Reports unchanged."
 else
-  git commit -m "docs: uptime report [skip ci]" && git push -u origin "$BRANCH" && echo "Report pushed to $BRANCH."
+  git commit -m "docs: uptime report [skip ci]"
+  git pull --rebase origin "$BRANCH" >/dev/null 2>&1 || true
+  git push -u origin "$BRANCH" && echo "Report pushed to $BRANCH."
 fi
 cd "$MAIN_DIR"
 git worktree remove --force "$WORK"
@@ -46,5 +48,7 @@ git add README.md
 if git diff --quiet --cached; then
   echo "README unchanged."
 else
-  git commit -m "chore: fix report links [skip ci]" && git push && echo "README links fixed."
+  git commit -m "chore: fix report links [skip ci]"
+  git pull --rebase || true
+  git push && echo "README links fixed."
 fi
