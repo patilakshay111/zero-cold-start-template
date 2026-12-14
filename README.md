@@ -22,7 +22,11 @@ Everything commits straight to `main` — report, history and status card includ
 ![Uptime report](./uptime.svg)
 
 <!-- ZERO-COLD-START-REPORT:START -->
-*No runs yet — run the **keep-alive** workflow once to generate the first report.*
+| URL | Status | Latency | 30-day | Streak | Result |
+| --- | --- | --- | --- | --- | --- |
+| https://example.com | `200` | 26ms | 100.0% | 1 | **UP** |
+
+*Updated 2026-12-14 22:32 UTC · 1/1 up · checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start)*
 <!-- ZERO-COLD-START-REPORT:END -->
 
 [Full history →](./REPORT.md)
