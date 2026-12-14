@@ -1,7 +1,5 @@
 Pings every URL in `urls.txt` on a schedule and writes the results below. Powered by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start). $0 forever.
-
 Put one URL per line in `urls.txt` (`#` = comment). Any public `https://` URL works.
-
 Settings (`settings.txt` + commit)
 `CADENCE_MINUTES=5` — ping every 5 min (or 10/15/30/60)
 `ALERT_ON_DOWN=true` — email on downtime
