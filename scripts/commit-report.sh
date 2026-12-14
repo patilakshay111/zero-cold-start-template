@@ -18,6 +18,10 @@ if git diff --quiet --cached; then
   echo "Report unchanged — nothing to commit."
 else
   git commit -m "docs: uptime report [skip ci]"
-  git pull --rebase >/dev/null 2>&1 || true
-  git push && echo "Report committed."
+  # Explicit refspecs: works whether or not HEAD is attached to a branch
+  # (actions/checkout leaves a detached HEAD).
+  BRANCH="${GITHUB_REF_NAME:-main}"
+  git fetch origin "$BRANCH" >/dev/null 2>&1 || true
+  git rebase "origin/$BRANCH" >/dev/null 2>&1 || true
+  git push origin "HEAD:$BRANCH" && echo "Report committed."
 fi
