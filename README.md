@@ -14,9 +14,9 @@ Put one URL per line in `urls.txt` (`#` = comment). Any public `https://` URL wo
 <!-- ZERO-COLD-START-REPORT:START -->
 | URL | Status | Latency | 30-day | Streak | Result |
 | --- | --- | --- | --- | --- | --- |
-| https://example.com | `200` | 42ms | 100.0% | 2 | **UP** |
+| https://example.com | `200` | 31ms | 100.0% | 3 | **UP** |
 
-*Updated 2026-12-14 22:36 UTC · 1/1 up · checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start)*
+*Updated 2026-12-14 22:47 UTC · 1/1 up · checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start)*
 <!-- ZERO-COLD-START-REPORT:END -->
 
 [Full history →](./REPORT.md)
