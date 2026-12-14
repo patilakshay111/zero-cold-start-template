@@ -117,3 +117,9 @@ nothing landed for 45+ days. You never think about it again.
 
 [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start) — the ping engine.
 Star it if this keeps your apps awake.
+
+## License
+
+**Non-commercial.** Free for personal, hobby, research, education, and
+nonprofit use under the [PolyForm Noncommercial 1.0.0](./LICENSE) license.
+Commercial use requires written permission — contact asp7276@gmail.com.
