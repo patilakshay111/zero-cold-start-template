@@ -184,12 +184,17 @@ with open("uptime.svg", "w", encoding="utf-8") as f:
 
 
 def fix_readme_links() -> None:
+    """Point the README's report embeds at this repo.
+
+    Rewrites ANY owner/repo in the two report URLs (placeholders, the
+    template's own slug inherited by generated repos, or stale values)
+    to the current repo's slug from the git remote. No-op when already
+    correct, so normal runs never touch the README for this.
+    """
     try:
         with open("README.md", encoding="utf-8") as f:
             content = f.read()
     except OSError:
-        return
-    if "OWNER/REPO" not in content:
         return
     try:
         remote = subprocess.run(
@@ -199,14 +204,28 @@ def fix_readme_links() -> None:
             check=True,
         ).stdout.strip()
     except Exception:
-        print("No git remote — leaving README placeholders.")
+        print("No git remote — leaving README links untouched.")
         return
     m = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?$", remote)
     if not m:
         return
     slug = f"{m.group(1)}/{m.group(2)}"
+    new_content, n1 = re.subn(
+        r"(https://raw\.githubusercontent\.com/)[^/\s)]+/[^/\s)]+"
+        r"(/uptime-reports/uptime\.svg)",
+        lambda mt: mt.group(1) + slug + mt.group(2),
+        content,
+    )
+    new_content, n2 = re.subn(
+        r"(https://github\.com/)[^/\s)]+/[^/\s)]+"
+        r"(/blob/uptime-reports/REPORT\.md)",
+        lambda mt: mt.group(1) + slug + mt.group(2),
+        new_content,
+    )
+    if n1 + n2 == 0:
+        return
     with open("README.md", "w", encoding="utf-8") as f:
-        f.write(content.replace("OWNER/REPO", slug))
+        f.write(new_content)
     print(f"README report links pointed at {slug}.")
 
 

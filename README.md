@@ -6,6 +6,6 @@ Pings every URL in `urls.txt` on a schedule and writes the results below. Powere
 
 ## Live report
 
-![Uptime report](https://raw.githubusercontent.com/OWNER/REPO/uptime-reports/uptime.svg)
+![Uptime report](https://raw.githubusercontent.com/patilakshay111/zero-cold-start-template/uptime-reports/uptime.svg)
 
-[Full history →](https://github.com/OWNER/REPO/blob/uptime-reports/REPORT.md)
+[Full history →](https://github.com/patilakshay111/zero-cold-start-template/blob/uptime-reports/REPORT.md)
