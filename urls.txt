@@ -1,1 +1,5 @@
-https://nse-sector-heatmap-dashboard.onrender.com/
+# One URL per line. Lines starting with # are ignored.
+# These are the services ZeroColdStart pings on your schedule.
+# Tip: root or a lightweight /health endpoint — only ~1 KB is fetched per ping.
+
+https://example.com
