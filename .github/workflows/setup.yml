@@ -1,0 +1,37 @@
+name: setup
+
+# One-click setup: paste your URLs, this workflow configures everything
+# (urls.txt + README badges) and commits it. No YAML editing needed.
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "Your URLs, one per line (e.g. https://my-api.onrender.com)"
+        required: true
+      fail_on_error:
+        description: "Fail runs + email you on downtime? (true/false)"
+        default: "true"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write urls.txt + fix README badges
+        run: |
+          printf '%s\n' "${{ inputs.urls }}" > urls.txt
+          sed -i "s#OWNER/REPO#$GITHUB_REPOSITORY#g" README.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add urls.txt README.md
+          git diff --quiet --cached && echo "Nothing to configure." || (git commit -m "chore: configure monitored URLs" && git push)
+
+      - name: How to finish
+        run: |
+          echo "Configured! Now go to Actions > keep-alive > Run workflow"
+          echo "to ping immediately, or wait for the 5-minute schedule."

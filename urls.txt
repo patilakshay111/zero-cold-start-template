@@ -1,0 +1,5 @@
+# One URL per line. Lines starting with # are ignored.
+# These are the services ZeroColdStart pings every 5 minutes.
+# Tip: use your app root or a lightweight /health endpoint.
+
+https://example.com
