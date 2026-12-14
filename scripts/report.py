@@ -1,20 +1,17 @@
 #!/usr/bin/env python3
-"""Generate uptime.svg + REPORT.md from the ping results, and point the
-main README at this repo's report URLs.
+"""Generate uptime.svg + REPORT.md from the ping results and splice the
+table into the main README. Everything lives on main — no side branches.
 
 Reads RESULTS_JSON env var: [{"url","ok","status","ms"}, ...].
 Maintains history.ndjson (one JSON line per URL per run, pruned to 90 days)
 and renders a metrics-style status card: per-URL rows with status dot,
 latency, 30-day uptime %, current streak, and a latency sparkline.
-Writes REPORT.md (table + card embed, lives on the uptime-reports branch)
-and replaces any OWNER/REPO placeholders in README.md with this repo's
-actual slug (one-time fix from the git remote). Stdlib only.
+Writes REPORT.md (table + card embed) and splices the same table into
+README.md between the report markers. Stdlib only.
 """
 import datetime
 import json
 import os
-import re
-import subprocess
 import sys
 import time
 from html import escape
@@ -24,7 +21,8 @@ RESULTS_JSON = os.environ.get("RESULTS_JSON", "[]")
 HISTORY_FILE = "history.ndjson"
 HISTORY_DAYS = 90
 SPARK_POINTS = 24
-
+START = "<!-- ZERO-COLD-START-REPORT:START -->"
+END = "<!-- ZERO-COLD-START-REPORT:END -->"
 BG, CARD, BORDER = "#0F172A", "#111827", "#334155"
 GREEN, RED, MUTED = "#22C55E", "#DC2626", "#CBD5E1"
 W, ROW_H, PAD_TOP, PAD_BOTTOM = 680, 68, 84, 20
@@ -157,19 +155,20 @@ table = (
     "| URL | Status | Latency | 30-day | Streak | Result |\n"
     "| --- | --- | --- | --- | --- | --- |\n" + "\n".join(rows_md)
 )
-report_md = (
-    "# Uptime report\n\n"
-    f"*Updated {now_label} · {total_ups}/{len(results)} up · "
-    "checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start)*\n\n"
-    "![Uptime](./uptime.svg)\n\n" + table + "\n"
+block = (
+    f"{table}\n\n*Updated {now_label} · {total_ups}/{len(results)} up · "
+    "checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start)*"
 )
+
 with open("REPORT.md", "w", encoding="utf-8") as f:
-    f.write(report_md)
+    f.write(
+        "# Uptime report\n\n" + block + "\n\n![Uptime](./uptime.svg)\n"
+    )
 
 svg = (
     f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" role="img">'
     f'<rect width="{W}" height="{H}" rx="16" fill="{BG}"/>'
-    f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="15" fill="none" '
+    f'<rect x="1" y="1" width="{W - 2}" height="{H - 1}" rx="15" fill="none" '
     f'stroke="{BORDER}" stroke-width="1"/>'
     f'<text x="24" y="32" font-size="19" font-weight="700" fill="#F8FAFC" '
     f'font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">'
@@ -182,52 +181,18 @@ svg = (
 with open("uptime.svg", "w", encoding="utf-8") as f:
     f.write(svg)
 
-
-def fix_readme_links() -> None:
-    """Point the README's report embeds at this repo.
-
-    Rewrites ANY owner/repo in the two report URLs (placeholders, the
-    template's own slug inherited by generated repos, or stale values)
-    to the current repo's slug from the git remote. No-op when already
-    correct, so normal runs never touch the README for this.
-    """
-    try:
-        with open("README.md", encoding="utf-8") as f:
-            content = f.read()
-    except OSError:
-        return
-    try:
-        remote = subprocess.run(
-            ["git", "config", "--get", "remote.origin.url"],
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
-    except Exception:
-        print("No git remote — leaving README links untouched.")
-        return
-    m = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?$", remote)
-    if not m:
-        return
-    slug = f"{m.group(1)}/{m.group(2)}"
-    new_content, n1 = re.subn(
-        r"(https://raw\.githubusercontent\.com/)[^/\s)]+/[^/\s)]+"
-        r"(/uptime-reports/uptime\.svg)",
-        lambda mt: mt.group(1) + slug + mt.group(2),
-        content,
-    )
-    new_content, n2 = re.subn(
-        r"(https://github\.com/)[^/\s)]+/[^/\s)]+"
-        r"(/blob/uptime-reports/REPORT\.md)",
-        lambda mt: mt.group(1) + slug + mt.group(2),
-        new_content,
-    )
-    if n1 + n2 == 0:
-        return
+try:
+    with open("README.md", encoding="utf-8") as f:
+        readme = f.read()
+except OSError:
+    readme = ""
+if START in readme and END in readme:
+    before, rest = readme.split(START, 1)
+    _, after = rest.split(END, 1)
     with open("README.md", "w", encoding="utf-8") as f:
-        f.write(new_content)
-    print(f"README report links pointed at {slug}.")
+        f.write(f"{before}{START}\n{block}\n{END}{after}")
+    print("README report table updated.")
+else:
+    print("Report markers missing in README — table left untouched.")
 
-
-fix_readme_links()
 print(f"REPORT.md + uptime.svg written ({len(results)} rows, history: {len(history)} points).")

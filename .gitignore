@@ -1,7 +1,3 @@
 .DS_Store
 Thumbs.db
 __pycache__/
-/uptime.svg
-/history.ndjson
-/.last-ping
-/REPORT.md
