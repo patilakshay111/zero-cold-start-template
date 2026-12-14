@@ -6,7 +6,7 @@ Settings (`settings.txt` + commit)
 `ALERT_ON_DOWN=true` — email on downtime
 ## Live report
 
-![Uptime report](./uptime.svg)
+![Uptime report](./uptime.svg?v=2)
 
 <!-- ZERO-COLD-START-REPORT:START -->
 | URL | Status | Latency | 30-day | Streak | Result |
