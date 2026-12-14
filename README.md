@@ -1,7 +1,7 @@
 # My Uptime Monitor
 
-[![keep-alive](https://github.com/OWNER/REPO/actions/workflows/ping.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ping.yml)
-[![heartbeat](https://github.com/OWNER/REPO/actions/workflows/keep-schedule-alive.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/keep-schedule-alive.yml)
+[![keep-alive](https://github.com/patilakshay111/zero-cold-start-template/actions/workflows/ping.yml/badge.svg)](https://github.com/patilakshay111/zero-cold-start-template/actions/workflows/ping.yml)
+[![heartbeat](https://github.com/patilakshay111/zero-cold-start-template/actions/workflows/keep-schedule-alive.yml/badge.svg)](https://github.com/patilakshay111/zero-cold-start-template/actions/workflows/keep-schedule-alive.yml)
 
 Keeps my services awake — pings every URL in `urls.txt` every 5 minutes.
 Powered by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start).
