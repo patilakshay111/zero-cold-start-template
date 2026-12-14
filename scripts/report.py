@@ -5,7 +5,7 @@ table into the main README. Everything lives on main — no side branches.
 Reads RESULTS_JSON env var: [{"url","ok","status","ms"}, ...].
 Maintains history.ndjson (one JSON line per URL per run, pruned to 90 days)
 and renders a metrics-style status card: per-URL rows with status dot,
-latency, 30-day uptime %, current streak, and a latency sparkline.
+latency, 30-day uptime % and current streak.
 Writes REPORT.md (table + card embed) and splices the same table into
 README.md between the report markers. Stdlib only.
 """
@@ -20,7 +20,6 @@ from urllib.parse import urlparse
 RESULTS_JSON = os.environ.get("RESULTS_JSON", "[]")
 HISTORY_FILE = "history.ndjson"
 HISTORY_DAYS = 90
-SPARK_POINTS = 24
 START = "<!-- ZERO-COLD-START-REPORT:START -->"
 END = "<!-- ZERO-COLD-START-REPORT:END -->"
 BG, CARD, BORDER = "#0F172A", "#111827", "#334155"
@@ -98,25 +97,7 @@ def stats_for(url: str):
             streak += 1
         else:
             break
-    lat = [e["ms"] for e in pts if isinstance(e.get("ms"), (int, float))][-SPARK_POINTS:]
-    return ups, total, pct, streak, lat
-
-
-def sparkline(values: list, x0: int, y0: int, w: int, h: int, color: str) -> str:
-    if len(values) < 2:
-        return ""
-    lo, hi = min(values), max(values)
-    span = (hi - lo) or 1
-    n = len(values)
-    pts = []
-    for i, v in enumerate(values):
-        x = x0 + (i / (n - 1)) * w
-        y = y0 + h - ((v - lo) / span) * h
-        pts.append(f"{x:.1f},{y:.1f}")
-    return (
-        f'<polyline points="{" ".join(pts)}" fill="none" '
-        f'stroke="{color}" stroke-width="1.5" stroke-linecap="round"/>'
-    )
+    return ups, total, pct, streak
 
 
 rows_svg = []
@@ -129,7 +110,7 @@ for i, r in enumerate(results):
     ok = bool(r.get("ok"))
     code = r.get("status", "?")
     ms = r.get("ms", "?")
-    ups, total, pct, streak, lat = stats_for(url)
+    ups, total, pct, streak = stats_for(url)
     total_ups += 1 if ok else 0
     color = GREEN if ok else RED
     label = "UP" if ok else "DOWN"
@@ -144,7 +125,6 @@ for i, r in enumerate(results):
         f'font-family="ui-monospace,SFMono-Regular,Menlo,monospace">'
         f"{escape(str(code))} · {escape(str(ms))}ms · {pct_txt} (30d) · "
         f"streak {streak} · {label}</text>"
-        f"{sparkline(lat, W - 180, y + 14, 156, 32, color)}"
     )
     rows_md.append(
         f"| {url} | `{code}` | {ms}ms | "
