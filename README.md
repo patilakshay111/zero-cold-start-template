@@ -10,6 +10,8 @@ writes the results right here. Powered by
 ## 60-second setup (do this once)
 
 1. Click **Use this template** (green button on the template repo) → **Create repository**.
+   Choose **Private** (recommended — your URLs and stats stay visible only to
+   you) or Public if you want to show off your uptime.
 2. In your new repo: **Actions** → **setup** → **Run workflow** → paste your URLs
    (one per line), pick a cadence → **Run workflow**.
 3. Done. Go to **Actions → keep-alive → Run workflow** for an instant first
@@ -23,6 +25,17 @@ writes the results right here. Powered by
   blank lines ignored) and commit.
 - Any public `https://` URL works: Render, Railway, Fly.io, Koyeb, Vercel…
 - Tip: root or `/health` endpoints are ideal — each ping downloads ~1 KB.
+
+## Privacy: yours alone by default
+
+- **Visibility:** keep the repo **Private** unless you want people looking at
+  your stats — private hides your URLs, history, and reports from everyone but
+  you. Go Public only to show off uptime.
+- **Editing:** only you (the owner) — and anyone *you* explicitly add under
+  Settings → Collaborators — can edit `urls.txt`, change the schedule, or touch
+  workflows. Add nobody, and nobody else can change anything.
+- **No tokens to leak:** the workflows authenticate with GitHub's automatic
+  `GITHUB_TOKEN`. There are no personal access tokens or secrets to manage.
 
 ## Ping cadence
 
@@ -98,7 +111,7 @@ nothing landed for 45+ days. You never think about it again.
 - **Does this keep Render's free tier awake?** Yes — regular HTTP traffic is exactly what prevents sleeping.
 - **Cost?** $0: GitHub Actions free tier + no external services.
 - **How many URLs?** Unlimited — one run pings them all in parallel.
-- **Private repo?** Works the same; reports stay private to collaborators.
+- **Private or public?** Private recommended — see Privacy above. Public works identically, except your stats become visible to everyone.
 
 ## Powered by
 
