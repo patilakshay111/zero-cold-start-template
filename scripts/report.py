@@ -12,6 +12,8 @@ README.md between the report markers. Stdlib only.
 import datetime
 import json
 import os
+import re
+import subprocess
 import sys
 import time
 from html import escape
@@ -175,4 +177,58 @@ if START in readme and END in readme:
 else:
     print("Report markers missing in README — table left untouched.")
 
+def fix_readme_links() -> None:
+    """Point the README's generated links at this repo.
+
+    Rewrites OWNER/REPO placeholders and any inherited wrong slug in the
+    badge, card and history URLs to the current repo's slug from the git
+    remote. No-op when already correct, so normal runs never touch the
+    README for this.
+    """
+    try:
+        with open("README.md", encoding="utf-8") as f:
+            content = f.read()
+    except OSError:
+        return
+    try:
+        remote = subprocess.run(
+            ["git", "config", "--get", "remote.origin.url"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+    except Exception:
+        print("No git remote — leaving README links untouched.")
+        return
+    m = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?$", remote)
+    if not m:
+        return
+    slug = f"{m.group(1)}/{m.group(2)}"
+    new_content = content.replace("OWNER/REPO", slug)
+    # Same shapes, but tolerant of intermediate path segments
+    # (e.g. /uptime-reports/ between repo and file).
+    shapes = [
+        (r"https://raw\.githubusercontent\.com/", r"/uptime\.svg"),
+        (r"https://github\.com/", r"/blob/uptime-reports/REPORT\.md"),
+        (r"https://github\.com/", r"/actions/workflows/ping\.yml"),
+    ]
+    changed = "OWNER/REPO" in content
+    for host, anchor in shapes:
+        pat = (
+            r"(" + host + r")[^/\s)]+/[^/\s)]+"
+            r"((?:/[^/\s)]+)*" + anchor + r"[^)]*)"
+        )
+        new_content, n = re.subn(
+            pat, lambda mt: mt.group(1) + slug + mt.group(2), new_content
+        )
+        if n:
+            changed = True
+    if not changed:
+        return
+    with open("README.md", "w", encoding="utf-8") as f:
+        f.write(new_content)
+    print(f"README report links pointed at {slug}.")
+
+
+fix_readme_links()
 print(f"REPORT.md + uptime.svg written ({len(results)} rows, history: {len(history)} points).")

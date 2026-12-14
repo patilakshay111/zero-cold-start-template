@@ -19,9 +19,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: keepalive-ping
+  cancel-in-progress: false
+
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
