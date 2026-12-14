@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""Generate uptime.svg + README report block from the ping results.
+"""Generate uptime.svg + REPORT.md from the ping results, and point the
+main README at this repo's report URLs.
 
 Reads RESULTS_JSON env var: [{"url","ok","status","ms"}, ...].
 Maintains history.ndjson (one JSON line per URL per run, pruned to 90 days)
 and renders a metrics-style status card: per-URL rows with status dot,
-latency, 30-day uptime %, current streak, and a latency sparkline —
-plus a markdown table for the README. Splices the table into README.md
-between the ZERO-COLD-START-REPORT markers. Stdlib only.
+latency, 30-day uptime %, current streak, and a latency sparkline.
+Writes REPORT.md (table + card embed, lives on the uptime-reports branch)
+and replaces any OWNER/REPO placeholders in README.md with this repo's
+actual slug (one-time fix from the git remote). Stdlib only.
 """
 import datetime
 import json
 import os
+import re
+import subprocess
 import sys
 import time
 from html import escape
@@ -149,7 +153,18 @@ for i, r in enumerate(results):
         f"{pct_txt if pct is not None else '—'} | {streak} | **{label}** |"
     )
 
-overall_pct = (total_ups / len(results) * 100) if results else 0.0
+table = (
+    "| URL | Status | Latency | 30-day | Streak | Result |\n"
+    "| --- | --- | --- | --- | --- | --- |\n" + "\n".join(rows_md)
+)
+report_md = (
+    "# Uptime report\n\n"
+    f"*Updated {now_label} · {total_ups}/{len(results)} up · "
+    "checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start)*\n\n"
+    "![Uptime](./uptime.svg)\n\n" + table + "\n"
+)
+with open("REPORT.md", "w", encoding="utf-8") as f:
+    f.write(report_md)
 
 svg = (
     f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" role="img">'
@@ -161,34 +176,39 @@ svg = (
     f"ZeroColdStart Uptime</text>"
     f'<text x="24" y="52" font-size="12" fill="{MUTED}" '
     f'font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">'
-    f"{escape(now_label)} · {total_ups}/{len(results)} up · "
-    f"{overall_pct:.1f}% now</text>"
+    f"{escape(now_label)} · {total_ups}/{len(results)} up</text>"
     f"{''.join(rows_svg)}</svg>"
 )
-
 with open("uptime.svg", "w", encoding="utf-8") as f:
     f.write(svg)
 
-table = (
-    "| URL | Status | Latency | 30-day | Streak | Result |\n"
-    "| --- | --- | --- | --- | --- | --- |\n" + "\n".join(rows_md)
-)
-block = (
-    f"{table}\n\n*Updated {now_label} · {total_ups}/{len(results)} up · "
-    f"checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start)*"
-)
 
-START = "<!-- ZERO-COLD-START-REPORT:START -->"
-END = "<!-- ZERO-COLD-START-REPORT:END -->"
-with open("README.md", encoding="utf-8") as f:
-    readme = f.read()
-if START not in readme or END not in readme:
-    print("Report markers missing in README — leaving it untouched.")
-else:
-    before, rest = readme.split(START, 1)
-    _, after = rest.split(END, 1)
+def fix_readme_links() -> None:
+    try:
+        with open("README.md", encoding="utf-8") as f:
+            content = f.read()
+    except OSError:
+        return
+    if "OWNER/REPO" not in content:
+        return
+    try:
+        remote = subprocess.run(
+            ["git", "config", "--get", "remote.origin.url"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+    except Exception:
+        print("No git remote — leaving README placeholders.")
+        return
+    m = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?$", remote)
+    if not m:
+        return
+    slug = f"{m.group(1)}/{m.group(2)}"
     with open("README.md", "w", encoding="utf-8") as f:
-        f.write(f"{before}{START}\n{block}\n{END}{after}")
-    print(f"README report updated ({total_ups}/{len(results)} up).")
+        f.write(content.replace("OWNER/REPO", slug))
+    print(f"README report links pointed at {slug}.")
 
-print(f"uptime.svg written ({len(results)} rows, history: {len(history)} points).")
+
+fix_readme_links()
+print(f"REPORT.md + uptime.svg written ({len(results)} rows, history: {len(history)} points).")

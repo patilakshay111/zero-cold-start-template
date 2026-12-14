@@ -1,12 +1,6 @@
-# Uptime settings — edit + commit, applied on the next run (instant validation run fires on every commit).
-# Pings always trigger every 5 min; CADENCE_MINUTES controls how often URLs actually get hit.
-
-# Ping every N minutes: 5 | 10 | 15 | 30 | 60 (default: 5)
+# How often to ping, in minutes: 5 | 10 | 15 | 30 | 60 (default: 5)
+# The schedule ticks every 5 min; pings happen when due.
 CADENCE_MINUTES=5
-
-# Report commits: every-run | daily | weekly (default: every-run)
-# Outages always commit immediately, regardless of this setting.
-REPORT_FREQUENCY=every-run
 
 # Email on downtime: true | false (default: true)
 # GitHub emails you when a scheduled run fails.

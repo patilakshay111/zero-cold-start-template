@@ -10,16 +10,15 @@ Pings every URL in `urls.txt` on a schedule and writes the results below. Powere
 
 Edit `urls.txt` — one URL per line, `#` for comments, blank lines ignored — and commit. Any public `https://` URL works (Render, Railway, Fly.io…); root or `/health` endpoints are ideal.
 
-## Settings (edit `settings.txt` + commit; defaults are fine)
+## Settings (edit `settings.txt` + commit)
 
-- **Cadence:** every 5 / 10 / 15 / 30 / 60 min (default: 5) → `CADENCE_MINUTES=`
-- **Report rhythm:** every-run / daily / weekly (default: every-run; outages always reported) → `REPORT_FREQUENCY=`
-- **Downtime emails:** on by default → `ALERT_ON_DOWN=true` — GitHub emails you when something's down
+- **Cadence:** every 5 / 10 / 15 / 30 / 60 min (default: 5) → your repo: `settings.txt`, `CADENCE_MINUTES=`
+- **Downtime emails:** on by default → your repo: `settings.txt`, `ALERT_ON_DOWN=true` — GitHub emails you when something's down
+
+Reports live on the [`uptime-reports`](../../tree/uptime-reports) branch — `main` stays clean. Outages always commit immediately.
 
 ## Live report
 
-![Uptime report](./uptime.svg)
+![Uptime report](https://raw.githubusercontent.com/OWNER/REPO/uptime-reports/uptime.svg)
 
-<!-- ZERO-COLD-START-REPORT:START -->
-*No runs yet — run the **keep-alive** workflow once to generate the first report.*
-<!-- ZERO-COLD-START:END -->
+[Full history →](https://github.com/OWNER/REPO/blob/uptime-reports/REPORT.md)

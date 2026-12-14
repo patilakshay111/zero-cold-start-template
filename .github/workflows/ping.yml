@@ -1,18 +1,21 @@
 name: keep-alive
 
 # Pings URLs in urls.txt on schedule. Editing urls.txt or settings.txt fires
-# an instant validation run — no waiting. Nothing here needs editing by hand:
-# cadence, reports and alerts all live in settings.txt.
+# an instant validation run — no waiting. Cadence and alerts live in
+# settings.txt; no YAML editing needed. Reports commit to the uptime-reports
+# branch so main stays pristine.
 on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch: # manual "Run workflow" button
   push:
+    branches-ignore:
+      - uptime-reports
     paths:
       - urls.txt
       - settings.txt
       - .github/workflows/ping.yml
-      # NOTE: report commits only touch README.md, uptime.svg and .last-ping,
+      # NOTE: report commits only land on uptime-reports (fenced off above),
       # so they never re-trigger this workflow. No loop possible.
 
 permissions:
@@ -34,7 +37,9 @@ jobs:
           fi
           CADENCE=$(grep -E '^CADENCE_MINUTES=' settings.txt 2>/dev/null | cut -d= -f2 | tr -cd '0-9')
           [ -z "$CADENCE" ] && CADENCE=5
-          LAST=$(cat .last-ping 2>/dev/null || echo 0)
+          git fetch origin uptime-reports:uptime-reports >/dev/null 2>&1 || true
+          LAST=$(git show uptime-reports:.last-ping 2>/dev/null || echo 0)
+          [[ "$LAST" =~ ^[0-9]+$ ]] || LAST=0
           NOW=$(date +%s)
           AGE_MIN=$(((NOW - LAST) / 60))
           if [ "$AGE_MIN" -ge "$CADENCE" ]; then
@@ -82,9 +87,8 @@ jobs:
         if: steps.due.outputs.due == 'true'
         run: date +%s > .last-ping
 
-      - name: Commit report (honors rhythm)
+      - name: Commit report to uptime-reports branch
         if: steps.due.outputs.due == 'true'
         env:
-          DOWN: ${{ steps.ping.outputs.down }}
           PINGED: "true"
         run: bash scripts/commit-report.sh
