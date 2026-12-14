@@ -20,5 +20,9 @@ line in `.github/workflows/ping.yml` to adjust cadence.
 ![Uptime report](./uptime.svg)
 
 <!-- ZERO-COLD-START-REPORT:START -->
-*No runs yet — run the **keep-alive** workflow once to generate the first report.*
+| URL | Status | Latency | Result |
+| --- | --- | --- | --- |
+| https://example.com | `200` | 34ms | **UP** |
+
+*Updated 2026-12-14 20:42 UTC · 1 up / 0 down · checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start)*
 <!-- ZERO-COLD-START-REPORT:END -->
