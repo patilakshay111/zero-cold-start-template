@@ -2,11 +2,9 @@ Pings every URL in `urls.txt` on a schedule and writes the results below. Powere
 
 Put one URL per line in `urls.txt` (`#` = comment). Any public `https://` URL works.
 
-## Settings (`settings.txt` + commit)
-
-- `CADENCE_MINUTES=5` — ping every 5 min (or 10/15/30/60)
-- `ALERT_ON_DOWN=true` — email on downtime
-
+Settings (`settings.txt` + commit)
+`CADENCE_MINUTES=5` — ping every 5 min (or 10/15/30/60)
+`ALERT_ON_DOWN=true` — email on downtime
 ## Live report
 
 ![Uptime report](./uptime.svg)
