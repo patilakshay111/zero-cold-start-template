@@ -210,6 +210,7 @@ def fix_readme_links() -> None:
     shapes = [
         (r"https://raw\.githubusercontent\.com/", r"/uptime\.svg"),
         (r"https://github\.com/", r"/blob/uptime-reports/REPORT\.md"),
+        (r"https://github\.com/", r"/actions/workflows/coordinator-ping\.yml"),
         (r"https://github\.com/", r"/actions/workflows/ping\.yml"),
     ]
     changed = "OWNER/REPO" in content

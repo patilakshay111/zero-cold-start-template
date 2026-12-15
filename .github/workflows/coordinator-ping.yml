@@ -1,0 +1,106 @@
+name: coordinator-ping
+
+# Central-scheduler path: the ZeroColdStart coordinator dispatches this
+# workflow every 5 minutes via workflow_dispatch. It reads urls.txt and
+# settings.txt LOCALLY, checks .last-ping, and calls
+# patilakshay111/zero-cold-start@v1 only when a ping is actually due —
+# so a CADENCE_MINUTES=10 repo is pinged every second tick with no
+# central state to diverge. Reports, alerts and commit behavior are
+# identical to the self-scheduled fallback (ping.yml).
+#
+# Do NOT add a schedule: trigger here. The coordinator owns timing; a local
+# cron alongside it would double-ping every URL.
+
+on:
+  workflow_dispatch: # dispatched by the coordinator (inputs.force=false) or manually
+    inputs:
+      force:
+        description: "Skip the cadence check and ping now"
+        required: false
+        default: "false"
+        type: choice
+        options: ["true", "false"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: keepalive-ping
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history: rebase-before-push stays safe
+
+      - name: Check if a ping is due
+        id: due
+        run: |
+          if [ "${{ inputs.force }}" = "true" ]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+            echo "Forced run — pinging regardless of cadence."
+            exit 0
+          fi
+          CADENCE=$(grep -E '^CADENCE_MINUTES=' settings.txt 2>/dev/null | cut -d= -f2 | tr -cd '0-9')
+          case "$CADENCE" in
+            5|10|15|30|60) ;;
+            *) CADENCE=5 ;;
+          esac
+          LAST=$(cat .last-ping 2>/dev/null || echo 0)
+          [[ "$LAST" =~ ^[0-9]+$ ]] || LAST=0
+          NOW=$(date +%s)
+          AGE_MIN=$(((NOW - LAST) / 60))
+          if [ "$AGE_MIN" -ge "$CADENCE" ] && [ "$AGE_MIN" -ge 0 ]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "due=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Cadence every ${CADENCE}m, last ping ${AGE_MIN}m ago."
+
+      - name: Load URLs from urls.txt
+        if: steps.due.outputs.due == 'true'
+        id: urls
+        run: |
+          {
+            echo 'list<<EOF'
+            grep -v '^[[:space:]]*#' urls.txt | grep -v '^[[:space:]]*$'
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Ping all URLs
+        if: steps.due.outputs.due == 'true'
+        id: ping
+        uses: patilakshay111/zero-cold-start@v1
+        with:
+          urls: ${{ steps.urls.outputs.list }}
+          fail-on-error: false
+
+      - name: Fail on downtime (if enabled in settings.txt)
+        if: steps.due.outputs.due == 'true' && steps.ping.outputs.all-up != 'true'
+        run: |
+          ALERT=$(grep -E '^ALERT_ON_DOWN=' settings.txt 2>/dev/null | cut -d= -f2 | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')
+          if [ "${ALERT:-true}" = "true" ]; then
+            echo "::error::${{ steps.ping.outputs.down }} URL(s) down."
+            exit 1
+          fi
+          echo "Downtime alerts disabled — run stays green."
+
+      - name: Generate SVG + README report
+        if: steps.due.outputs.due == 'true'
+        env:
+          RESULTS_JSON: ${{ steps.ping.outputs.results-json }}
+        run: python3 scripts/report.py
+
+      - name: Record ping timestamp
+        if: steps.due.outputs.due == 'true'
+        run: date +%s > .last-ping
+
+      - name: Commit report to main
+        if: steps.due.outputs.due == 'true'
+        env:
+          PINGED: "true"
+        run: bash scripts/commit-report.sh

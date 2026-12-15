@@ -1,11 +1,11 @@
 name: keep-alive
 
-# Pings URLs in urls.txt on schedule. Editing urls.txt or settings.txt fires
-# an instant validation run — no waiting. Cadence and alerts live in
-# settings.txt; no YAML editing needed. Reports commit straight to main.
+# FALLBACK path (self-scheduling disabled by default). Timing normally comes
+# from the central coordinator (docs/CENTRAL-SCHEDULER.md), which dispatches
+# coordinator-ping.yml — this file keeps no schedule trigger so the two paths
+# can never double-ping. Editing urls.txt or settings.txt still fires an
+# instant validation run. Cadence and alerts live in settings.txt.
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch: # manual "Run workflow" button
   push:
     paths:

@@ -1,5 +1,5 @@
 # How often to ping, in minutes: 5 | 10 | 15 | 30 | 60 (default: 5)
-# The schedule ticks every 5 min; pings happen when due.
+# The central coordinator ticks every 5 min; pings happen when due.
 CADENCE_MINUTES=5
 
 # Email on downtime: true | false (default: true)
