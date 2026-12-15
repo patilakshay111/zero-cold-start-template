@@ -3,7 +3,7 @@ Pings every URL in `urls.txt` on a schedule and writes the results below. Powere
 [![Install ZeroColdStart](https://img.shields.io/badge/Install-ZeroColdStart_scheduler-16A34A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/apps/zero-cold-start-scheduler/installations/new)
 <br />**New here? Click Install**, approve GitHub's confirmation, choose **All repositories** so future clones enroll automatically — then use this template and paste URLs. No tokens, no YAML. ([How it works](./docs/CENTRAL-SCHEDULER.md))
 
-[![coordinator-ping](https://github.com/OWNER/REPO/actions/workflows/coordinator-ping.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/coordinator-ping.yml)
+[![coordinator-ping](https://github.com/patilakshay111/zero-cold-start-template/actions/workflows/coordinator-ping.yml/badge.svg)](https://github.com/patilakshay111/zero-cold-start-template/actions/workflows/coordinator-ping.yml)
 
 Put one URL per line in `urls.txt` (`#` = comment). Any public `https://` URL works. After committing a new URL, wait 10-30 secs for the check to finish, then refresh.
 
@@ -19,9 +19,9 @@ Timing: the [central coordinator](./docs/CENTRAL-SCHEDULER.md) dispatches `coord
 <!-- ZERO-COLD-START-REPORT:START -->
 | URL | Status | Latency | 30-day | Streak | Result |
 | --- | --- | --- | --- | --- | --- |
-| https://example.com | `200` | 42ms | 100.0% | 4 | **UP** |
+| https://example.com | `200` | 90ms | 100.0% | 5 | **UP** |
 
-*Updated 2026-12-14 23:29 UTC · 1/1 up · checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start)*
+*Updated 2026-12-15 07:10 UTC · 1/1 up · checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start)*
 <!-- ZERO-COLD-START-REPORT:END -->
 
 [Full history →](./REPORT.md)
