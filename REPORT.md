@@ -2,8 +2,8 @@
 
 | URL | Status | Latency | 30-day | Streak | Result |
 | --- | --- | --- | --- | --- | --- |
-| https://example.com | `200` | 21ms | 100.0% | 95 | **UP** |
+| https://example.com | `200` | 35ms | 100.0% | 96 | **UP** |
 
-*Updated 2026-12-15 20:20 UTC · 1/1 up · checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start)*
+*Updated 2026-12-15 20:31 UTC · 1/1 up · checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start)*
 
 ![Uptime](./uptime.svg)
