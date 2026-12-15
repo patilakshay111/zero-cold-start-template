@@ -5,6 +5,9 @@ Pings every URL in `urls.txt` on a schedule and writes the results below. Powere
 
 [![coordinator-ping](https://github.com/OWNER/REPO/actions/workflows/coordinator-ping.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/coordinator-ping.yml)
 
+<details>
+<summary><b>Setup & settings</b> (click to expand)</summary>
+
 Put one URL per line in `urls.txt` (`#` = comment). Any public `https://` URL works. After committing a new URL, wait 10-30 secs for the check to finish, then refresh.
 
 Settings (`settings.txt` + commit)
@@ -12,6 +15,8 @@ Settings (`settings.txt` + commit)
 `ALERT_ON_DOWN=true` — email on downtime
 
 Timing: the [central coordinator](./docs/CENTRAL-SCHEDULER.md) dispatches `coordinator-ping.yml` every 5 min (install the App once — link above). `ping.yml` is the self-scheduling fallback (no local cron by default, so the two paths never double-ping).
+
+</details>
 ## Live report
 
 ![Uptime report](./uptime.svg?v=2)
