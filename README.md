@@ -1,7 +1,7 @@
 Pings every URL in `urls.txt` on a schedule and writes the results below. Powered by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start). $0 forever.
 
 [![Install ZeroColdStart](https://img.shields.io/badge/Install-ZeroColdStart_scheduler-16A34A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/apps/zero-cold-start-scheduler/installations/new)
-<br />**New here? Click Install**, approve GitHub's confirmation, choose **All repositories** so future clones enroll automatically — then use this template and paste URLs. No tokens, no YAML. ([How it works](./docs/CENTRAL-SCHEDULER.md))
+<br />**New here? Click Install**, approve GitHub's confirmation, choose **Only select repositories** → pick your monitor repo (choose **All repositories** only if you want future clones auto-enrolled) — then use this template and paste URLs. No tokens, no YAML. App access is read-only: repo contents (only `.zero-cold-start.json`), workflow dispatch, metadata — it never writes your files. ([How it works](./docs/CENTRAL-SCHEDULER.md))
 
 [![coordinator-ping](https://github.com/patilakshay111/zero-cold-start-template/actions/workflows/coordinator-ping.yml/badge.svg)](https://github.com/patilakshay111/zero-cold-start-template/actions/workflows/coordinator-ping.yml)
 

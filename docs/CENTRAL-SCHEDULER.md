@@ -12,11 +12,12 @@ token. No per-repo cron, no user tokens, no duplicate pings.
 2. GitHub shows its own App installation confirmation — approve it. This
    consent screen cannot be skipped or automated; that is GitHub protecting
    your account, and the coordinator never sees your password or tokens.
-3. Choose **All repositories** (recommended): every repo you generate from
-   this template later is discovered automatically on the next tick.
-   If you choose **Only select repositories**, you must manually add each
-   new clone under the App's installation settings — GitHub does not let an
-   App see repos you did not grant. New clones are NOT automatic in that mode.
+3. Choose **Only select repositories** → pick your monitor repo(s). Choose
+   **All repositories** only if you want future clones auto-enrolled; otherwise
+   you must add each new clone under the App's installation settings (GitHub
+   limitation — an App can't see repos you didn't grant). App access is
+   read-only: repo contents (only `.zero-cold-start.json`), workflow dispatch,
+   metadata — it never writes your files.
 4. Use this template → paste URLs into `urls.txt` → done.
 
 ## How it works
