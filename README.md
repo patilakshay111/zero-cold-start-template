@@ -17,11 +17,11 @@ Timing: the [central coordinator](./docs/CENTRAL-SCHEDULER.md) dispatches `coord
 ![Uptime report](./uptime.svg?v=2)
 
 <!-- ZERO-COLD-START-REPORT:START -->
-| URL | Status | Latency | 30-day | Streak | Result |
-| --- | --- | --- | --- | --- | --- |
-| https://example.com | `200` | 35ms | 100.0% | 262 | **UP** |
+| URL | Status | Latency | 30-day | Coverage | Streak | Result |
+| --- | --- | --- | --- | --- | --- | --- |
+| https://example.com | `200` | 26ms | 100.0% | 49% | 263 | **UP** |
 
-*Updated 2026-12-16 19:01 UTC · 1/1 up · checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start)*
+*Updated 2026-12-16 19:03 UTC · 1/1 up · checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start) · coverage 49.2% (263/535 expected checks)*
 <!-- ZERO-COLD-START-REPORT:END -->
 
 [Full history →](./REPORT.md)
