@@ -53,13 +53,15 @@ jobs:
           LAST=$(cat .last-ping 2>/dev/null || echo 0)
           [[ "$LAST" =~ ^[0-9]+$ ]] || LAST=0
           NOW=$(date +%s)
-          AGE_MIN=$(((NOW - LAST) / 60))
-          if [ "$AGE_MIN" -ge "$CADENCE" ] && [ "$AGE_MIN" -ge 0 ]; then
+          AGE_SEC=$((NOW - LAST))
+          # Compare seconds with 60s grace: a tick a few seconds before
+          # cadence*60 must not floor to cadence-1 and skip to the next tick.
+          if [ "$AGE_SEC" -ge $((CADENCE * 60 - 60)) ] && [ "$AGE_SEC" -ge 0 ]; then
             echo "due=true" >> "$GITHUB_OUTPUT"
           else
             echo "due=false" >> "$GITHUB_OUTPUT"
           fi
-          echo "Cadence every ${CADENCE}m, last ping ${AGE_MIN}m ago."
+          echo "Cadence every ${CADENCE}m (60s grace), last ping ${AGE_SEC}s ago."
 
       - name: Load URLs from urls.txt
         if: steps.due.outputs.due == 'true'
@@ -71,6 +73,12 @@ jobs:
             echo 'EOF'
           } >> "$GITHUB_OUTPUT"
 
+      # Save the ping time at the start of the run (not after the report) so
+      # the next tick's due check measures the real interval, not report time.
+      - name: Record ping timestamp
+        if: steps.due.outputs.due == 'true'
+        run: date +%s > .last-ping
+
       - name: Ping all URLs
         if: steps.due.outputs.due == 'true'
         id: ping
@@ -79,6 +87,20 @@ jobs:
           urls: ${{ steps.urls.outputs.list }}
           fail-on-error: false
 
+      - name: Generate SVG + README report
+        if: steps.due.outputs.due == 'true'
+        env:
+          RESULTS_JSON: ${{ steps.ping.outputs.results-json }}
+        run: python3 scripts/report.py
+
+      - name: Commit report to main
+        if: steps.due.outputs.due == 'true'
+        env:
+          PINGED: "true"
+        run: bash scripts/commit-report.sh
+
+      # Keep this step last: it exits 1 on downtime (which triggers GitHub's
+      # failed-run email), so steps after it would be skipped without always().
       - name: Fail on downtime (if enabled in settings.txt)
         if: steps.due.outputs.due == 'true' && steps.ping.outputs.all-up != 'true'
         run: |
@@ -88,19 +110,3 @@ jobs:
             exit 1
           fi
           echo "Downtime alerts disabled — run stays green."
-
-      - name: Generate SVG + README report
-        if: steps.due.outputs.due == 'true'
-        env:
-          RESULTS_JSON: ${{ steps.ping.outputs.results-json }}
-        run: python3 scripts/report.py
-
-      - name: Record ping timestamp
-        if: steps.due.outputs.due == 'true'
-        run: date +%s > .last-ping
-
-      - name: Commit report to main
-        if: steps.due.outputs.due == 'true'
-        env:
-          PINGED: "true"
-        run: bash scripts/commit-report.sh

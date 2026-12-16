@@ -41,6 +41,26 @@ if not isinstance(results, list) or not results:
 now = int(time.time())
 now_label = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
+ALLOWED_CADENCE = (5, 10, 15, 30, 60)
+
+
+def cadence_minutes() -> int:
+    """Read CADENCE_MINUTES from settings.txt (same allowed list as workflows)."""
+    try:
+        with open("settings.txt", encoding="utf-8") as f:
+            for line in f:
+                m = re.match(r"^\s*CADENCE_MINUTES\s*=\s*(\d+)\s*$", line)
+                if m:
+                    n = int(m.group(1))
+                    return n if n in ALLOWED_CADENCE else 5
+    except OSError:
+        pass
+    return 5
+
+
+cadence_min = cadence_minutes()
+interval_sec = cadence_min * 60
+
 
 def host_of(url: str) -> str:
     try:
@@ -99,12 +119,23 @@ def stats_for(url: str):
             streak += 1
         else:
             break
-    return ups, total, pct, streak
+    if not pts:
+        return ups, total, pct, streak, None, 0, False
+    first_t = min(int(e.get("t", 0)) for e in pts)
+    last_t = max(int(e.get("t", 0)) for e in pts)
+    window_start = max(now - WINDOW, first_t)
+    expected = max(1, (now - window_start) // interval_sec + 1)
+    coverage = min(100.0, total / expected * 100)
+    stale = (now - last_t) > 2 * interval_sec
+    return ups, total, pct, streak, coverage, expected, stale
 
 
 rows_svg = []
 rows_md = []
 total_ups = 0
+recorded_total = 0
+expected_total = 0
+any_stale = False
 H = PAD_TOP + len(results) * ROW_H + PAD_BOTTOM
 
 for i, r in enumerate(results):
@@ -112,11 +143,15 @@ for i, r in enumerate(results):
     ok = bool(r.get("ok"))
     code = r.get("status", "?")
     ms = r.get("ms", "?")
-    ups, total, pct, streak = stats_for(url)
+    ups, total, pct, streak, coverage, expected, stale = stats_for(url)
     total_ups += 1 if ok else 0
+    recorded_total += total
+    expected_total += expected
+    any_stale = any_stale or stale
     color = GREEN if ok else RED
     label = "UP" if ok else "DOWN"
     pct_txt = f"{pct:.1f}%" if pct is not None else "—"
+    cov_txt = f"{coverage:.0f}%" if coverage is not None else "—"
     y = PAD_TOP + i * ROW_H
     rows_svg.append(
         f'<circle cx="28" cy="{y + 30}" r="7" fill="{color}"/>'
@@ -126,20 +161,31 @@ for i, r in enumerate(results):
         f'<text x="46" y="{y + 46}" font-size="12" fill="{MUTED}" '
         f'font-family="ui-monospace,SFMono-Regular,Menlo,monospace">'
         f"{escape(str(code))} · {escape(str(ms))}ms · {pct_txt} (30d) · "
-        f"streak {streak} · {label}</text>"
+        f"cov {cov_txt} · streak {streak} · {label}</text>"
     )
     rows_md.append(
         f"| {url} | `{code}` | {ms}ms | "
-        f"{pct_txt if pct is not None else '—'} | {streak} | **{label}** |"
+        f"{pct_txt if pct is not None else '—'} | {cov_txt} | {streak} | **{label}** |"
     )
 
+agg_cov = (
+    min(100.0, recorded_total / expected_total * 100) if expected_total else None
+)
+cov_note = (
+    f"coverage {agg_cov:.1f}% ({recorded_total}/{expected_total} expected checks)"
+    if agg_cov is not None
+    else "no checks recorded"
+)
+stale_note = " · STALE (last check older than 2× cadence)" if any_stale else ""
+
 table = (
-    "| URL | Status | Latency | 30-day | Streak | Result |\n"
-    "| --- | --- | --- | --- | --- | --- |\n" + "\n".join(rows_md)
+    "| URL | Status | Latency | 30-day | Coverage | Streak | Result |\n"
+    "| --- | --- | --- | --- | --- | --- | --- |\n" + "\n".join(rows_md)
 )
 block = (
     f"{table}\n\n*Updated {now_label} · {total_ups}/{len(results)} up · "
-    "checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start)*"
+    f"checked every {cadence_min} min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start) · "
+    f"{cov_note}{stale_note}*"
 )
 
 with open("REPORT.md", "w", encoding="utf-8") as f:
@@ -157,7 +203,9 @@ svg = (
     f"ZeroColdStart Uptime</text>"
     f'<text x="24" y="52" font-size="12" fill="{MUTED}" '
     f'font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">'
-    f"{escape(now_label)} · {total_ups}/{len(results)} up</text>"
+    f"{escape(now_label)} · {total_ups}/{len(results)} up"
+    + (f" · cov {agg_cov:.0f}%" if agg_cov is not None else "")
+    + "</text>"
     f"{''.join(rows_svg)}</svg>"
 )
 with open("uptime.svg", "w", encoding="utf-8") as f:
