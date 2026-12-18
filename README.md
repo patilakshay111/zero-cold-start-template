@@ -19,9 +19,9 @@ Timing: the [central coordinator](./docs/CENTRAL-SCHEDULER.md) dispatches `coord
 <!-- ZERO-COLD-START-REPORT:START -->
 | URL | Status | Latency | 30-day | Coverage | Streak | Result |
 | --- | --- | --- | --- | --- | --- | --- |
-| https://example.com | `200` | 33ms | 100.0% | 74% | 783 | **UP** |
+| https://example.com | `200` | 29ms | 100.0% | 74% | 784 | **UP** |
 
-*Updated 2026-12-18 14:25 UTC · 1/1 up · checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start) · coverage 74.2% (783/1055 expected checks)*
+*Updated 2026-12-18 14:31 UTC · 1/1 up · checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start) · coverage 74.2% (784/1056 expected checks)*
 <!-- ZERO-COLD-START-REPORT:END -->
 
 [Full history →](./REPORT.md)
