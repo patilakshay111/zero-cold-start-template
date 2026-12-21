@@ -1488,3 +1488,4 @@
 {"t": 1797819942, "url": "https://example.com", "ok": true, "status": 200, "ms": 55}
 {"t": 1797820280, "url": "https://example.com", "ok": true, "status": 200, "ms": 18}
 {"t": 1797820543, "url": "https://example.com", "ok": true, "status": 200, "ms": 39}
+{"t": 1797821154, "url": "https://example.com", "ok": true, "status": 200, "ms": 40}
