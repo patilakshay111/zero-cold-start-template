@@ -2,8 +2,8 @@
 
 | URL | Status | Latency | 30-day | Coverage | Streak | Result |
 | --- | --- | --- | --- | --- | --- | --- |
-| https://example.com | `200` | 41ms | 100.0% | 86% | 1744 | **UP** |
+| https://example.com | `200` | 29ms | 100.0% | 86% | 1745 | **UP** |
 
-*Updated 2026-12-22 00:15 UTC · 1/1 up · checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start) · coverage 85.6% (1744/2037 expected checks)*
+*Updated 2026-12-22 00:20 UTC · 1/1 up · checked every 5 min by [ZeroColdStart](https://github.com/patilakshay111/zero-cold-start) · coverage 85.6% (1745/2038 expected checks)*
 
 ![Uptime](./uptime.svg)
