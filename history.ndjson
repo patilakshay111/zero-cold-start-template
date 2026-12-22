@@ -2020,3 +2020,4 @@
 {"t": 1797981960, "url": "https://example.com", "ok": true, "status": 200, "ms": 29}
 {"t": 1797982273, "url": "https://example.com", "ok": true, "status": 200, "ms": 26}
 {"t": 1797982543, "url": "https://example.com", "ok": true, "status": 200, "ms": 33}
+{"t": 1797982854, "url": "https://example.com", "ok": true, "status": 200, "ms": 51}
