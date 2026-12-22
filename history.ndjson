@@ -2015,3 +2015,4 @@
 {"t": 1797980492, "url": "https://example.com", "ok": true, "status": 200, "ms": 44}
 {"t": 1797980744, "url": "https://example.com", "ok": true, "status": 200, "ms": 56}
 {"t": 1797981056, "url": "https://example.com", "ok": true, "status": 200, "ms": 109}
+{"t": 1797981365, "url": "https://example.com", "ok": true, "status": 200, "ms": 30}
